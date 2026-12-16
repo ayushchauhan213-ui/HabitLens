@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HabitLens — Personal Productivity &amp; Behavior Analyzer</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/assets/css/styles.css" />
+</head>
+<body>
+    <!-- Toast Banner -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- AUTH SCREEN -->
+    <section id="auth-screen" class="auth-screen">
+        <div class="auth-card">
+            <div class="auth-brand">
+                <div class="brand-logo">HL</div>
+                <div>
+                    <h1>HabitLens</h1>
+                    <p>Personal Productivity &amp; Behavior Analyzer</p>
+                </div>
+            </div>
+
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" data-auth-tab="login">Sign In</button>
+                <button type="button" class="auth-tab" data-auth-tab="register">Create Account</button>
+            </div>
+
+            <form id="login-form" class="auth-form">
+                <div class="form-group">
+                    <label for="login-email">Email Address</label>
+                    <input type="email" id="login-email" placeholder="you@example.com" required />
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" placeholder="Enter your password" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Sign In to Workspace</button>
+            </form>
+
+            <form id="register-form" class="auth-form hidden">
+                <div class="form-group">
+                    <label for="reg-name">Full Name</label>
+                    <input type="text" id="reg-name" placeholder="Ayush Chauhan" required />
+                </div>
+                <div class="form-group">
+                    <label for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" placeholder="you@example.com" required />
+                </div>
+                <div class="form-group">
+                    <label for="reg-password">Password (min 6 characters)</label>
+                    <input type="password" id="reg-password" minlength="6" placeholder="Create a strong password" required />
+                </div>
+                <button type="submit" class="btn btn-primary btn-full">Create Free Account</button>
+            </form>
+
+            <p class="auth-footer-note">Full-Stack Analytics &bull; Scikit-learn Forecasting &bull; Gemini AI Coach</p>
+        </div>
+    </section>
+
+    <!-- MAIN SAAS APP SHELL -->
+    <div id="app-shell" class="app-shell hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="brand-logo">HL</div>
+                <div>
+                    <span class="brand-title">HabitLens</span>
+                    <span class="brand-badge">PRO ANALYTICS</span>
+                </div>
+                <button id="close-sidebar-btn" class="icon-btn mobile-only" aria-label="Close Menu">&times;</button>
+            </div>
+
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-view="dashboard">
+                    <span class="nav-icon">&#9632;</span> Dashboard
+                </button>
+                <button class="nav-item" data-view="habits">
+                    <span class="nav-icon">&#10003;</span> Habits &amp; Heatmap
+                </button>
+                <button class="nav-item" data-view="analytics">
+                    <span class="nav-icon">&#9783;</span> Behavior &amp; Analytics
+                </button>
+                <button class="nav-item" data-view="ml-predict">
+                    <span class="nav-icon">&#9881;</span> ML Forecasting
+                </button>
+                <button class="nav-item" data-view="goals">
+                    <span class="nav-icon">&#9678;</span> Smart Goals
+                </button>
+                <button class="nav-item" data-view="journal">
+                    <span class="nav-icon">&#9998;</span> Daily Journal
+                </button>
+                <button class="nav-item" data-view="gamification">
+                    <span class="nav-icon">&#9733;</span> Rewards &amp; Badges
+                </button>
+                <button class="nav-item" data-view="ai-assistant">
+                    <span class="nav-icon">&#10022;</span> Gemini AI Coach
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="user-pill">
+                    <div class="user-avatar" id="user-avatar">A</div>
+                    <div class="user-meta">
+                        <div id="sidebar-user-name" class="user-name">User</div>
+                        <div id="sidebar-user-points" class="user-sub">0 pts &bull; 0d streak</div>
+                    </div>
+                </div>
+                <button id="logout-btn" class="btn btn-ghost btn-full">Logout</button>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <div class="main-wrapper">
+            <header class="topbar">
+                <div class="topbar-left">
+                    <button id="open-sidebar-btn" class="icon-btn mobile-only" aria-label="Open Menu">&#9776;</button>
+                    <div>
+                        <h2 id="page-title">Executive Dashboard</h2>
+                        <p id="page-subtitle" class="muted">Real-time productivity metrics, habits, and streak intelligence</p>
+                    </div>
+                </div>
+                <div class="topbar-actions">
+                    <button id="notif-toggle-btn" class="icon-btn notif-btn" title="Smart Notifications">
+                        &#128276;
+                        <span id="notif-badge" class="badge-dot hidden">0</span>
+                    </button>
+                    <button id="theme-toggle-btn" class="btn btn-secondary btn-sm">Light Mode</button>
+                </div>
+            </header>
+
+            <!-- Notifications Drawer -->
+            <div id="notif-panel" class="notif-panel hidden">
+                <div class="notif-header">
+                    <strong>Smart Notifications</strong>
+                    <button id="mark-all-read-btn" class="link-btn">Mark all read</button>
+                </div>
+                <div id="notif-list" class="notif-list"></div>
+            </div>
+
+            <main class="content-area">
+                <!-- VIEW 1: DASHBOARD -->
+                <section id="view-dashboard" class="view-section">
+                    <div class="kpi-grid">
+                        <div class="card kpi-card highlight-card">
+                            <span class="kpi-label">Today's Productivity Score</span>
+                            <div class="kpi-value"><span id="kpi-today-score">0</span><small>/100</small></div>
+                            <span id="kpi-weekly-avg" class="kpi-foot">7-day avg: 0/100</span>
+                        </div>
+                        <div class="card kpi-card">
+                            <span class="kpi-label">Current / Longest Streak</span>
+                            <div class="kpi-value"><span id="kpi-streak">0d</span> <small id="kpi-longest-streak">/ 0d best</small></div>
+                            <span class="kpi-foot">Consecutive active habit days</span>
+                        </div>
+                        <div class="card kpi-card">
+                            <span class="kpi-label">Habits Completed</span>
+                            <div class="kpi-value"><span id="kpi-habits-today">0/0</span></div>
+                            <span id="kpi-habits-total" class="kpi-foot">0 all-time check-ins</span>
+                        </div>
+                        <div class="card kpi-card">
+                            <span class="kpi-label">Goal Completion</span>
+                            <div class="kpi-value"><span id="kpi-goal-pct">0%</span></div>
+                            <span id="kpi-goal-count" class="kpi-foot">0 / 0 goals achieved</span>
+                        </div>
+                    </div>
+
+                    <div class="two-col-grid">
+                        <!-- Daily Metrics Logger -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Log Daily Behavior Metrics</h3>
+                                <span class="pill">Auto-calculates 0–100 score</span>
+                            </div>
+                            <form id="metrics-form" class="form-grid">
+                                <div class="form-group">
+                                    <label for="metric-date">Date</label>
+                                    <input type="date" id="metric-date" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="metric-study">Study Hours</label>
+                                    <input type="number" id="metric-study" step="0.25" min="0" max="24" placeholder="e.g. 4.5" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="metric-sleep">Sleep Hours</label>
+                                    <input type="number" id="metric-sleep" step="0.25" min="0" max="24" placeholder="e.g. 7.5" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="metric-workout">Workout (mins)</label>
+                                    <input type="number" id="metric-workout" min="0" max="600" placeholder="e.g. 40" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="metric-reading">Reading (mins)</label>
+                                    <input type="number" id="metric-reading" min="0" max="600" placeholder="e.g. 30" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="metric-screen">Screen Time (hrs)</label>
+                                    <input type="number" id="metric-screen" step="0.25" min="0" max="24" placeholder="e.g. 2.5" required />
+                                </div>
+                                <div class="form-group full-span">
+                                    <button type="submit" class="btn btn-primary">Save Metrics &amp; Update Score</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Weekly & Monthly Summary + Recent Activity -->
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Period Summaries &amp; Recent Activity</h3>
+                            </div>
+                            <div class="summary-boxes">
+                                <div class="mini-stat">
+                                    <span class="muted">7-Day Study</span>
+                                    <strong id="sum-week-study">0 hrs</strong>
+                                </div>
+                                <div class="mini-stat">
+                                    <span class="muted">7-Day Avg Sleep</span>
+                                    <strong id="sum-week-sleep">0 hrs</strong>
+                                </div>
+                                <div class="mini-stat">
+                                    <span class="muted">7-Day Avg Screen</span>
+                                    <strong id="sum-week-screen">0 hrs</strong>
+                                </div>
+                                <div class="mini-stat">
+                                    <span class="muted">30-Day Avg Score</span>
+                                    <strong id="sum-month-score">0/100</strong>
+                                </div>
+                            </div>
+                            <h4 class="sub-heading">Recent Activity</h4>
+                            <ul id="recent-activity-list" class="activity-list"></ul>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 2: HABITS & HEATMAP -->
+                <section id="view-habits" class="view-section hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Create or Edit Habit</h3>
+                            <div class="inline-controls">
+                                <label for="habit-filter-date" class="muted">Check-in Date:</label>
+                                <input type="date" id="habit-filter-date" />
+                            </div>
+                        </div>
+                        <form id="habit-form" class="inline-form">
+                            <input type="hidden" id="habit-edit-id" />
+                            <input type="text" id="habit-title" placeholder="Habit name (e.g., 2h DSA Practice)" required />
+                            <select id="habit-category">
+                                <option value="study">Study</option>
+                                <option value="fitness">Fitness</option>
+                                <option value="health">Health</option>
+                                <option value="reading">Reading</option>
+                                <option value="mindfulness">Mindfulness</option>
+                                <option value="digital_detox">Digital Detox</option>
+                                <option value="other">Other</option>
+                            </select>
+                            <select id="habit-frequency">
+                                <option value="daily">Daily</option>
+                                <option value="weekdays">Weekdays</option>
+                                <option value="weekends">Weekends</option>
+                            </select>
+                            <input type="number" id="habit-points" min="5" max="100" value="15" title="Reward Points" />
+                            <input type="color" id="habit-color" value="#6366f1" title="Tag Color" />
+                            <button type="submit" id="habit-submit-btn" class="btn btn-primary">Add Habit</button>
+                            <button type="button" id="habit-cancel-edit-btn" class="btn btn-ghost hidden">Cancel</button>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Your Habits &amp; 30-Day Consistency</h3>
+                        </div>
+                        <div id="habits-list" class="habits-grid"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>365-Day GitHub-Style Activity Heatmap</h3>
+                            <span class="muted">Darker emerald = more habits completed</span>
+                        </div>
+                        <div id="heatmap-container" class="heatmap-wrapper"></div>
+                    </div>
+                </section>
+
+                <!-- VIEW 3: BEHAVIOR PATTERN ANALYZER & ANALYTICS CHARTS -->
+                <section id="view-analytics" class="view-section hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>AI-Based Behavioral Pattern Analyzer</h3>
+                            <span id="pattern-sample-badge" class="pill">0 days analyzed</span>
+                        </div>
+                        <div class="pattern-highlights" id="pattern-summary-cards"></div>
+                        <div class="two-col-grid">
+                            <div>
+                                <h4 class="sub-heading">Positive &amp; Negative Behavioral Patterns</h4>
+                                <ul id="pattern-findings-list" class="bullet-list"></ul>
+                            </div>
+                            <div>
+                                <h4 class="sub-heading">Personalized Actionable Insights</h4>
+                                <ul id="pattern-insights-list" class="bullet-list"></ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="charts-grid">
+                        <div class="card chart-card">
+                            <h3>Daily Productivity Score Trend (30 Days)</h3>
+                            <canvas id="chart-weekly-productivity"></canvas>
+                        </div>
+                        <div class="card chart-card">
+                            <h3>Monthly Productivity Comparison</h3>
+                            <canvas id="chart-monthly-comparison"></canvas>
+                        </div>
+                        <div class="card chart-card">
+                            <h3>Habit Completion Breakdown (30 Days)</h3>
+                            <canvas id="chart-habit-completion"></canvas>
+                        </div>
+                        <div class="card chart-card">
+                            <h3>Sleep vs. Productivity Score</h3>
+                            <canvas id="chart-sleep-productivity"></canvas>
+                        </div>
+                        <div class="card chart-card">
+                            <h3>Screen Time vs. Productivity Score</h3>
+                            <canvas id="chart-screen-productivity"></canvas>
+                        </div>
+                        <div class="card chart-card">
+                            <h3>Goal Completion Status</h3>
+                            <canvas id="chart-goal-status"></canvas>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 4: MACHINE LEARNING PRODUCTIVITY PREDICTION -->
+                <section id="view-ml-predict" class="view-section hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Scikit-learn Productivity Forecasting Engine</h3>
+                                <p class="muted">Ridge Regression trained live on your historical MySQL habit &amp; metric logs</p>
+                            </div>
+                            <button id="run-ml-btn" class="btn btn-primary">Train &amp; Predict Next 7 Days</button>
+                        </div>
+                        <div id="ml-status-banner" class="info-banner">
+                            Click <strong>Train &amp; Predict Next 7 Days</strong> to execute the Python Scikit-learn regression pipeline on your personal data.
+                        </div>
+                        <div id="ml-metrics-row" class="kpi-grid hidden"></div>
+                    </div>
+
+                    <div class="two-col-grid">
+                        <div class="card chart-card">
+                            <h3>Predicted vs. Actual Productivity &amp; 7-Day Forecast</h3>
+                            <canvas id="chart-ml-prediction"></canvas>
+                        </div>
+                        <div class="card">
+                            <h3>Key Factors Influencing Your Score</h3>
+                            <p class="muted">Standardized regression feature weights from your personal history</p>
+                            <div id="ml-factors-list" class="factors-list"></div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- VIEW 5: SMART GOALS -->
+                <section id="view-goals" class="view-section hidden">
+                    <div class="two-col-grid">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Create Custom Goal</h3>
+                            </div>
+                            <form id="goal-form" class="form-grid">
+                                <div class="form-group full-span">
+                                    <label for="goal-title">Goal Title</label>
+                                    <input type="text" id="goal-title" placeholder="e.g., Complete 20h Study This Week" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="goal-type">Timeframe</label>
+                                    <select id="goal-type">
+                                        <option value="daily">Daily</option>
+                                        <option value="weekly" selected>Weekly</option>
+                                        <option value="monthly">Monthly</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="goal-metric">Tracked Metric</label>
+                                    <select id="goal-metric">
+                                        <option value="custom">Custom / Manual</option>
+                                        <option value="study_hours">Study Hours</option>
+                                        <option value="sleep_hours">Sleep Hours</option>
+                                        <option value="workout_minutes">Workout Minutes</option>
+                                        <option value="reading_minutes">Reading Minutes</option>
+                                        <option value="habit_completions">Habit Completions</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label for="goal-target">Target Value</label>
+                                    <input type="number" id="goal-target" step="0.5" min="0.5" value="10" required />
+                                </div>
+                                <div class="form-group">
+                                    <label for="goal-deadline">Deadline (Optional)</label>
+                                    <input type="date" id="goal-deadline" />
+                                </div>
+                                <div class="form-group full-span">
+                                    <button type="submit" class="btn btn-primary">Add Goal</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>Smart Goal Recommendations</h3>
+                                <span class="pill">Data-Driven</span>
+                            </div>
+                            <div id="smart-recommendations-list" class="rec-list"></div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Active &amp; Completed Goals</h3>
+                        </div>
+                        <div id="goals-list" class="goals-grid"></div>
+                    </div>
+                </section>
+
+                <!-- VIEW 6: DAILY JOURNAL -->
+                <section id="view-journal" class="view-section hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Daily Reflection Journal</h3>
+                            <span class="pill">+10 Reward Points per entry</span>
+                        </div>
+                        <form id="journal-form" class="form-grid">
+                            <div class="form-group">
+                                <label for="journal-date">Date</label>
+                                <input type="date" id="journal-date" required />
+                            </div>
+                            <div class="form-group">
+                                <label for="journal-mood">Mood</label>
+                                <select id="journal-mood">
+                                    <option value="energized">Energized</option>
+                                    <option value="focused" selected>Focused</option>
+                                    <option value="neutral">Neutral</option>
+                                    <option value="tired">Tired</option>
+                                    <option value="stressed">Stressed</option>
+                                </select>
+                            </div>
+                            <div class="form-group full-span">
+                                <label for="journal-title">Headline</label>
+                                <input type="text" id="journal-title" placeholder="Key takeaway or win from today" required />
+                            </div>
+                            <div class="form-group full-span">
+                                <label for="journal-content">Reflection</label>
+                                <textarea id="journal-content" rows="4" placeholder="What went well? What distracted you? What will you improve tomorrow?" required></textarea>
+                            </div>
+                            <div class="form-group full-span">
+                                <button type="submit" class="btn btn-primary">Save Journal Entry</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Past Journal Entries</h3>
+                        </div>
+                        <div id="journal-list" class="journal-list"></div>
+                    </div>
+                </section>
+
+                <!-- VIEW 7: GAMIFICATION -->
+                <section id="view-gamification" class="view-section hidden">
+                    <div class="kpi-grid">
+                        <div class="card kpi-card highlight-card">
+                            <span class="kpi-label">Reward Points</span>
+                            <div class="kpi-value" id="gam-points">0</div>
+                            <span id="gam-level" class="kpi-foot">Level 1 &bull; 150 pts to next level</span>
+                        </div>
+                        <div class="card kpi-card">
+                            <span class="kpi-label">Current Streak</span>
+                            <div class="kpi-value" id="gam-current-streak">0d</div>
+                            <span class="kpi-foot">Keep daily check-ins active</span>
+                        </div>
+                        <div class="card kpi-card">
+                            <span class="kpi-label">Longest Streak</span>
+                            <div class="kpi-value" id="gam-longest-streak">0d</div>
+                            <span class="kpi-foot">Personal all-time record</span>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Weekly Challenges</h3>
+                        </div>
+                        <div id="weekly-challenges-list" class="goals-grid"></div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Achievement Badges &amp; Unlock History</h3>
+                        </div>
+                        <div id="achievements-grid" class="badges-grid"></div>
+                    </div>
+                </section>
+
+                <!-- VIEW 8: GEMINI AI PRODUCTIVITY ASSISTANT -->
+                <section id="view-ai-assistant" class="view-section hidden">
+                    <div class="card ai-card">
+                        <div class="card-header">
+                            <div>
+                                <h3>Gemini AI Productivity Coach</h3>
+                                <p class="muted">Context-aware coaching grounded strictly in your personal HabitLens history</p>
+                            </div>
+                        </div>
+
+                        <div class="prompt-chips">
+                            <button type="button" class="chip-btn" data-ai-prompt="Why is my productivity decreasing or fluctuating lately?">Why is my productivity changing?</button>
+                            <button type="button" class="chip-btn" data-ai-prompt="Which habits am I missing most and how do I fix them?">Which habits am I missing most?</button>
+                            <button type="button" class="chip-btn" data-ai-prompt="How can I improve my weekly performance based on my sleep and screen time?">How to improve weekly performance?</button>
+                            <button type="button" class="chip-btn" data-ai-prompt="Based on my recent logs, what should I focus on tomorrow?">What should I focus on tomorrow?</button>
+                        </div>
+
+                        <div id="ai-chat-history" class="ai-chat-box">
+                            <div class="ai-msg assistant">
+                                Hello! Ask me anything about your habits, streaks, sleep vs. productivity balance, or weekly goals. I analyze only your authenticated HabitLens records.
+                            </div>
+                        </div>
+
+                        <form id="ai-chat-form" class="ai-input-row">
+                            <input type="text" id="ai-question-input" placeholder="Ask Gemini about your productivity patterns..." required />
+                            <button type="submit" id="ai-send-btn" class="btn btn-primary">Ask AI</button>
+                        </form>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script src="/assets/js/app.js"></script>
+</body>
+</html>

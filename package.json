@@ -1,0 +1,36 @@
+{
+  "name": "habitlens",
+  "version": "2.0.0",
+  "description": "HabitLens - Personal Productivity & Behavior Analyzer (Full-Stack SaaS + ML + Gemini AI)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js",
+    "setup:db": "node database/setup.js"
+  },
+  "keywords": [
+    "habit-tracker",
+    "productivity",
+    "behavior-analyzer",
+    "nodejs",
+    "mysql",
+    "machine-learning",
+    "gemini-ai"
+  ],
+  "author": "Ayush Chauhan",
+  "license": "MIT",
+  "dependencies": {
+    "@google/genai": "^3.9.0",
+    "bcrypt": "^5.1.1",
+    "dotenv": "^16.6.1",
+    "express": "^4.19.2",
+    "express-session": "^1.18.0",
+    "mysql2": "^3.11.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.4"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
